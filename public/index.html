@@ -749,12 +749,8 @@
           ui.province.value = item.province;
           await handleProvinceChange();
 
-          const target = item.city
-            .toUpperCase()
-            .replace(/KOTA|KABUPATEN|KAB\./gi, "")
-            .trim();
-          const cityOpt = [...ui.city.options].find((o) =>
-            o.text.toUpperCase().includes(target),
+          const cityOpt = [...ui.city.options].find(
+            (o) => o.value.toUpperCase() === item.city.toUpperCase(),
           );
           if (cityOpt) {
             ui.city.value = cityOpt.value;
@@ -786,12 +782,8 @@
         ui.province.value = res.province;
         await handleProvinceChange();
 
-        const target = res.city
-          .toUpperCase()
-          .replace(/KOTA|KABUPATEN|KAB\./gi, "")
-          .trim();
-        const cityOpt = [...ui.city.options].find((o) =>
-          o.text.toUpperCase().includes(target),
+        const cityOpt = [...ui.city.options].find(
+          (o) => o.value.toUpperCase() === res.city.toUpperCase(),
         );
         if (cityOpt) {
           ui.city.value = cityOpt.value;

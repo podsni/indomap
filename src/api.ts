@@ -11,15 +11,6 @@ app.use("*", cors());
 app.use("*", logger());
 const db = new Database("datawilayah/indonesia_addr.db");
 
-interface MappingData {
-  cities: Record<string, string[]>;
-}
-
-// Load master mapping
-const masterMapping = JSON.parse(
-  fs.readFileSync("public/mapping.json", "utf-8"),
-) as MappingData;
-
 // Multi-tier Cache: In-memory for maximum speed, backed by Disk Cache for persistence
 const apiCache = new Map<string, unknown>();
 const CACHE_DIR = "datawilayah/geojson_cache";
@@ -123,23 +114,18 @@ app.get("/api/cities", async (c) => {
 
   const data = await withCache(cacheKey, async () => {
     const sql = province
-      ? "SELECT city as name FROM addresses WHERE province = ? GROUP BY city"
-      : "SELECT city as name FROM addresses GROUP BY city";
+      ? "SELECT city as name FROM addresses WHERE province = ? GROUP BY city ORDER BY name ASC"
+      : "SELECT city as name FROM addresses GROUP BY city ORDER BY name ASC";
     const rawCities = (
       province ? db.prepare(sql).all(province) : db.prepare(sql).all()
     ) as { name: string }[];
 
-    const processedCities: { name: string; raw: string }[] = [];
-    rawCities.forEach((city) => {
-      const coreName = city.name.toUpperCase();
-      const mapped = masterMapping.cities[coreName] || [
-        `Kabupaten ${city.name}`,
-      ];
-      mapped.forEach((fullName: string) =>
-        processedCities.push({ name: fullName, raw: city.name }),
-      );
+    return rawCities.map((city) => {
+      const formattedName = city.name
+        .toLowerCase()
+        .replace(/(^|\s)\S/g, (l) => l.toUpperCase());
+      return { name: formattedName, raw: city.name };
     });
-    return processedCities.sort((a, b) => a.name.localeCompare(b.name));
   });
   return c.json(data);
 });
@@ -150,14 +136,26 @@ app.get("/api/districts", async (c) => {
   const cacheKey = `districts-${cityParam}`;
 
   const data = await withCache(cacheKey, async () => {
-    const cleanName = cityParam
-      .replace(/^(Kota|Kabupaten)\s+/, "")
-      .toUpperCase();
-    return db
-      .prepare(
-        "SELECT district as name, AVG(latitude) as lat, AVG(longitude) as lng FROM addresses WHERE city = ? GROUP BY district ORDER BY name ASC",
-      )
-      .all(cleanName) as { name: string; lat: number; lng: number }[];
+    const cleanName = cityParam.toUpperCase();
+    const hasPrefix = /^(KOTA|KABUPATEN|KAB)\s+/i.test(cleanName);
+
+    if (hasPrefix) {
+      return db
+        .prepare(
+          "SELECT district as name, AVG(latitude) as lat, AVG(longitude) as lng FROM addresses WHERE city = ? GROUP BY district ORDER BY name ASC",
+        )
+        .all(cleanName) as { name: string; lat: number; lng: number }[];
+    } else {
+      return db
+        .prepare(
+          "SELECT district as name, AVG(latitude) as lat, AVG(longitude) as lng FROM addresses WHERE city = ? OR city = ? OR city = ? GROUP BY district ORDER BY name ASC",
+        )
+        .all(cleanName, `KOTA ${cleanName}`, `KABUPATEN ${cleanName}`) as {
+        name: string;
+        lat: number;
+        lng: number;
+      }[];
+    }
   });
   return c.json(data);
 });
@@ -225,7 +223,7 @@ app.get("/api/geojson/districts", async (c) => {
   });
 
   if (city) {
-    const cleanCity = city.replace(/^(Kota|Kabupaten)\s+/, "").toUpperCase();
+    const cleanCity = city.toUpperCase();
     const filtered = data.features.filter((f) => {
       const fCity = (
         f.properties.WADMKK ||
@@ -235,7 +233,11 @@ app.get("/api/geojson/districts", async (c) => {
       )
         .toString()
         .toUpperCase();
-      return fCity.includes(cleanCity);
+      return (
+        fCity === cleanCity ||
+        fCity.replace(/^(KOTA|KABUPATEN|KAB)\s+/i, "") ===
+          cleanCity.replace(/^(KOTA|KABUPATEN|KAB)\s+/i, "")
+      );
     });
     return c.json({ type: "FeatureCollection", features: filtered });
   }
@@ -285,39 +287,46 @@ app.get("/api/geojson/villages", async (c) => {
     "MALUKU UTARA": "id82_maluku_utara",
     "PAPUA BARAT": "id91_papua_barat",
     PAPUA: "id94_papua",
+    "PAPUA SELATAN": "id93_papua_selatan",
+    "PAPUA TENGAH": "id91_papua_tengah",
+    "PAPUA PEGUNUNGAN": "id95_papua_pegunungan",
+    "PAPUA BARAT DAYA": "id96_papua_barat_daya",
   };
   const provCode = provMap[province.toUpperCase()] || "id35_jawa_timur";
 
-  // 2. Fetch District-specific Village GeoJSON
-  let districtCode = "";
-  let citySlug = "";
+  // 2. Query BPS codes from the DB
+  const row = db
+    .prepare(
+      "SELECT city_code, district_code FROM addresses WHERE district = ? AND city = ? LIMIT 1",
+    )
+    .get(district.toUpperCase(), city.toUpperCase()) as
+    | { city_code: string | null; district_code: string | null }
+    | undefined;
 
-  const distUpper = district.toUpperCase();
-  const cityUpper = city.toUpperCase();
-
-  // Special cases for Malang/Singosari Demo
-  if (cityUpper.includes("MALANG")) {
-    citySlug = "id3507_malang";
-    if (distUpper === "SINGOSARI") districtCode = "id3507280";
-    else if (distUpper === "LAWANG") districtCode = "id3507270";
-    else if (distUpper === "KARANGPLOSO") districtCode = "id3507290";
-  } else if (cityUpper.includes("KEDIRI")) {
-    citySlug = "id3506_kediri";
-    if (distUpper === "PURWOASRI") districtCode = "id3506170";
-  }
-
-  if (!districtCode || !citySlug) {
+  if (!row || !row.city_code || !row.district_code) {
     return c.json({ type: "FeatureCollection", features: [], fallback: true });
   }
+
+  // Format city slug: id[city_code]_[clean_city_name_in_lowercase_with_underscores]
+  const cleanCity = city
+    .toLowerCase()
+    .replace(/^(kota|kabupaten)\s+/i, "")
+    .trim()
+    .replace(/\s+/g, "_");
+  const citySlug = `id${row.city_code}_${cleanCity}`;
+  const districtCode = `id${row.district_code}`;
 
   const url = `https://raw.githubusercontent.com/JfrAziz/indonesia-district/master/${provCode}/${citySlug}/${districtCode}_${district.toLowerCase()}.geojson`;
 
   try {
-    const data = await withCache(`geo-village-${districtCode}`, async () => {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Not found");
-      return (await res.json()) as GeoJSONCollection;
-    });
+    const data = await withCache(
+      `geo-village-${row.district_code}`,
+      async () => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Not found");
+        return (await res.json()) as GeoJSONCollection;
+      },
+    );
     return c.json(data);
   } catch {
     return c.json({ type: "FeatureCollection", features: [], fallback: true });

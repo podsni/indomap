@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import axios from "axios";
 import fs from "node:fs";
 import path from "node:path";
@@ -38,7 +39,7 @@ async function run() {
   }
 
   const provinces: { id: string; name: string }[] = [];
-  const allData: any[] = [];
+  const allData: Record<string, string>[] = [];
 
   for (const [code, entries] of Object.entries(data)) {
     const provinceName = provinceMap[code] || `PROVINCE_${code}`;

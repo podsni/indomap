@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { Database } from "bun:sqlite";
 
 const db = new Database("datawilayah/indonesia_addr.db");
