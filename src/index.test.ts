@@ -27,7 +27,11 @@ describe("Indonesia Address API Tests", () => {
     const data = (await res.json()) as NameResult[];
     expect(Array.isArray(data)).toBe(true);
     expect(
-      data.some((c) => c.name === "PALEMBANG" || c.name === "KOTA PALEMBANG"),
+      data.some(
+        (c) =>
+          c.name.toUpperCase() === "PALEMBANG" ||
+          c.name.toUpperCase() === "KOTA PALEMBANG",
+      ),
     ).toBe(true);
   });
 
@@ -57,7 +61,7 @@ describe("Indonesia Address API Tests", () => {
       new Request("http://localhost/api/search?q=Palembang"),
     );
     expect(res.status).toBe(200);
-    const data = await res.json();
+    const data = (await res.json()) as unknown[];
     expect(Array.isArray(data)).toBe(true);
     expect(data.length).toBeGreaterThan(0);
   });

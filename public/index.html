@@ -6,601 +6,971 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>IndoMap Pro - Advanced Administrative Explorer</title>
+    <title>IndoMap Pro - Advanced 4-Level GIS</title>
     <link rel="stylesheet" href="style.css" />
     <link
       rel="stylesheet"
       href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Fira+Code:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
   </head>
   <body>
     <div id="app">
+      <!-- Left Sidebar -->
       <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
           <div class="logo-wrapper">
             <div class="logo">
-              <span class="icon">🇮🇩</span>
-              <h1>IndoMap <span class="badge">Pro</span></h1>
-              <div id="loading-spinner" class="spinner hidden"></div>
+              <span
+                style="
+                  font-size: 1.5rem;
+                  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.4));
+                "
+                >🇮🇩</span
+              >
+              <h1>IndoMap <span class="badge">PRO v4.5</span></h1>
             </div>
-            <a href="/api/docs" class="docs-link" title="API Documentation">
-              <span>📄</span> Docs
-            </a>
+            <div id="loading-spinner" class="spinner hidden"></div>
           </div>
-          <p>Generator Alamat & Eksplorasi Wilayah</p>
+          <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>AUTONOMOUS GIS CONNECTED</span>
+          </div>
         </div>
 
-        <div class="search-container">
-          <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input
-              type="text"
-              id="search-input"
-              placeholder="Cari Desa, Kota, atau Kecamatan..."
-            />
+        <div class="sidebar-body">
+          <!-- Stats Grid -->
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-num">38</div>
+              <div class="stat-lbl">Provinsi</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">514</div>
+              <div class="stat-lbl">Kota/Kab</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">7,277</div>
+              <div class="stat-lbl">Kecamatan</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">83,794</div>
+              <div class="stat-lbl">Kelurahan</div>
+            </div>
           </div>
-          <div id="search-results" class="search-results"></div>
-        </div>
 
-        <div class="filters">
+          <!-- Fast Search Input -->
           <div class="field">
-            <label>Provinsi</label>
-            <select id="province-select">
-              <option value="">Pilih Provinsi</option>
-            </select>
+            <label
+              ><i data-lucide="search" style="width: 13px; height: 13px"></i>
+              Pencarian Cepat</label
+            >
+            <div class="input-wrapper">
+              <i class="input-icon" data-lucide="map-pin"></i>
+              <input
+                type="text"
+                id="search-input"
+                placeholder="Cari desa, kecamatan, atau kota..."
+                autocomplete="off"
+              />
+              <button
+                id="search-clear"
+                class="search-clear-btn hidden"
+                title="Bersihkan"
+              >
+                <i data-lucide="x" style="width: 14px; height: 14px"></i>
+              </button>
+              <div
+                id="search-results"
+                class="autocomplete-results hidden"
+              ></div>
+            </div>
           </div>
 
-          <div id="province-stats" class="stats-mini hidden">
-            <span id="stat-cities">0 Kota</span>
-            <span id="stat-districts">0 Kec</span>
-            <span id="stat-villages">0 Desa</span>
+          <!-- Administrative Selectors -->
+          <div class="field">
+            <label
+              ><i data-lucide="globe" style="width: 13px; height: 13px"></i>
+              Phase 01: Provinsi</label
+            >
+            <div class="input-wrapper">
+              <i class="input-icon" data-lucide="map"></i>
+              <select id="province-select">
+                <option value="">-- PILIH PROVINSI --</option>
+              </select>
+            </div>
           </div>
 
           <div class="field">
-            <label>Kota / Kabupaten</label>
-            <select id="city-select" disabled>
-              <option value="">Pilih Kota</option>
-            </select>
+            <label
+              ><i
+                data-lucide="building-2"
+                style="width: 13px; height: 13px"
+              ></i>
+              Phase 02: Kota / Kabupaten</label
+            >
+            <div class="input-wrapper">
+              <i class="input-icon" data-lucide="milestone"></i>
+              <select id="city-select" disabled>
+                <option value="">-- PILIH KOTA --</option>
+              </select>
+            </div>
           </div>
 
           <div class="field">
-            <label>Kecamatan</label>
-            <select id="district-select" disabled>
-              <option value="">Pilih Kecamatan</option>
-            </select>
+            <label
+              ><i data-lucide="route" style="width: 13px; height: 13px"></i>
+              Phase 03: Kecamatan</label
+            >
+            <div class="input-wrapper">
+              <i class="input-icon" data-lucide="navigation"></i>
+              <select id="district-select" disabled>
+                <option value="">-- PILIH KECAMATAN --</option>
+              </select>
+            </div>
           </div>
 
           <div class="field">
-            <label>Kelurahan / Desa</label>
-            <select id="village-select" disabled>
-              <option value="">Pilih Desa</option>
-            </select>
+            <label
+              ><i data-lucide="home" style="width: 13px; height: 13px"></i>
+              Phase 04: Kelurahan / Desa</label
+            >
+            <div class="input-wrapper">
+              <i class="input-icon" data-lucide="flag"></i>
+              <select id="village-select" disabled>
+                <option value="">-- PILIH DESA --</option>
+              </select>
+            </div>
           </div>
 
-          <button id="near-me-btn" class="btn-primary">
-            <span>📍</span> Cari Disekitar Saya
+          <!-- Control Buttons -->
+          <button id="reset-btn" class="btn-reset">
+            <i data-lucide="refresh-cw" style="width: 14px; height: 14px"></i>
+            Reset Tampilan
           </button>
-        </div>
 
-        <div id="details-panel" class="details-panel hidden">
-          <div class="details-header">
-            <h2>📦 Alamat Lengkap</h2>
-            <button id="close-details" title="Tutup">×</button>
-          </div>
-          <div class="details-content">
-            <div class="address-card" id="address-card">
-              <div class="card-grid">
-                <div class="field-group full-width">
-                  <label>Alamat Utama (Bisa Diedit)</label>
-                  <div class="copy-field">
-                    <span
-                      id="addr-1"
-                      class="value text-editable"
-                      contenteditable="true"
-                      spellcheck="false"
-                      >Jl. Melati No. 145</span
-                    >
-                    <button
-                      class="copy-btn"
-                      onclick="copyText('addr-1')"
-                      title="Salin"
-                    >
-                      ⧉
-                    </button>
-                  </div>
-                </div>
+          <!-- Address Details Card (Slides up when desa is selected) -->
+          <div id="details-panel" class="address-card hidden">
+            <div class="card-title">
+              <i data-lucide="info" style="width: 14px; height: 14px"></i>
+              Informasi Wilayah
+            </div>
+            <div class="card-item">
+              <label>Kelurahan / Desa</label>
+              <span id="view-desa">-</span>
+            </div>
+            <div class="card-item">
+              <label>Kecamatan</label>
+              <span id="view-kec">-</span>
+            </div>
+            <div class="card-item">
+              <label>Kota / Kabupaten</label>
+              <span id="view-kota">-</span>
+            </div>
+            <div class="card-item">
+              <label>Provinsi</label>
+              <span id="view-prov">-</span>
+            </div>
 
-                <div class="field-group full-width">
-                  <label>Detail Lingkungan</label>
-                  <div class="copy-field">
-                    <span id="addr-2" class="value">-</span>
-                    <button
-                      class="copy-btn"
-                      onclick="copyText('addr-2')"
-                      title="Salin"
-                    >
-                      ⧉
-                    </button>
-                  </div>
-                </div>
-
-                <div class="field-group">
-                  <label>Desa / Kelurahan</label>
-                  <div class="copy-field">
-                    <span id="addr-vill" class="value">-</span>
-                    <button
-                      class="copy-btn"
-                      onclick="copyText('addr-vill')"
-                      title="Salin"
-                    >
-                      ⧉
-                    </button>
-                  </div>
-                </div>
-
-                <div class="field-group">
-                  <label>Kecamatan</label>
-                  <div class="copy-field">
-                    <span id="addr-dist" class="value">-</span>
-                    <button
-                      class="copy-btn"
-                      onclick="copyText('addr-dist')"
-                      title="Salin"
-                    >
-                      ⧉
-                    </button>
-                  </div>
-                </div>
-
-                <div class="field-group">
-                  <label>Kota / Kabupaten</label>
-                  <div class="copy-field">
-                    <span id="addr-city" class="value">-</span>
-                    <button
-                      class="copy-btn"
-                      onclick="copyText('addr-city')"
-                      title="Salin"
-                    >
-                      ⧉
-                    </button>
-                  </div>
-                </div>
-
-                <div class="field-group">
-                  <label>Provinsi</label>
-                  <div class="copy-field">
-                    <span id="addr-prov" class="value">-</span>
-                    <button
-                      class="copy-btn"
-                      onclick="copyText('addr-prov')"
-                      title="Salin"
-                    >
-                      ⧉
-                    </button>
-                  </div>
-                </div>
-
-                <div class="field-group highlight">
-                  <label>Kode Pos</label>
-                  <div class="copy-field">
-                    <span id="addr-zip" class="value">-</span>
-                    <button
-                      class="copy-btn"
-                      onclick="copyText('addr-zip')"
-                      title="Salin"
-                    >
-                      ⧉
-                    </button>
-                  </div>
-                </div>
-
-                <div class="field-group">
-                  <label>Negara</label>
-                  <div class="copy-field">
-                    <span id="addr-country" class="value">Indonesia</span>
-                    <button
-                      class="copy-btn"
-                      onclick="copyText('addr-country')"
-                      title="Salin"
-                    >
-                      ⧉
-                    </button>
-                  </div>
-                </div>
+            <div class="card-grid-row">
+              <div class="card-zip-box">
+                <label>Kode Pos</label>
+                <span id="view-zip" class="zip-value">-</span>
+              </div>
+              <div class="card-coords-box">
+                <label>Koordinat GPS</label>
+                <span id="view-coords" class="coords-value">-</span>
               </div>
             </div>
-            <div class="action-buttons">
-              <button class="btn-outline btn-full-width" id="copy-full-addr">
-                Salin Alamat Lengkap
-              </button>
-              <a
-                id="gmaps-link"
-                href="#"
-                target="_blank"
-                class="btn-outline btn-full-width"
-                >Navigasi Peta</a
+
+            <div class="card-actions">
+              <button
+                onclick="copyFullAddr()"
+                class="btn-card-action btn-copy"
+                title="Salin Alamat Lengkap"
               >
+                <i data-lucide="copy" style="width: 14px; height: 14px"></i>
+                Salin
+              </button>
+              <button
+                onclick="shareAddr()"
+                class="btn-card-action btn-share"
+                title="Bagikan ke WhatsApp"
+              >
+                <i
+                  data-lucide="message-square"
+                  style="width: 14px; height: 14px"
+                ></i>
+                WhatsApp
+              </button>
+              <button
+                onclick="openGoogleMaps()"
+                class="btn-card-action btn-map-link"
+                title="Buka di Google Maps"
+              >
+                <i
+                  data-lucide="external-link"
+                  style="width: 14px; height: 14px"
+                ></i>
+                GMap
+              </button>
             </div>
           </div>
         </div>
       </aside>
 
+      <!-- Map Display Panel -->
       <main class="map-container">
-        <div id="map"></div>
+        <!-- Floating Map Style Switcher (Top Left) -->
+        <div class="map-style-toggle">
+          <button id="style-dark" class="style-btn active">Dark Matter</button>
+          <button id="style-light" class="style-btn">Voyager Light</button>
+        </div>
+
+        <!-- Floating Location Info (Top Right) -->
         <div class="map-overlay">
-          <div class="stats-badge">
-            <span id="location-count">81,248</span> Lokasi Terverifikasi
+          <div id="path-badge" class="stats-badge">
+            <i
+              data-lucide="map-pinned"
+              style="width: 14px; height: 14px; color: var(--color-primary)"
+            ></i>
+            <span id="path-text">INDONESIA</span>
+          </div>
+          <div id="level-badge" class="stats-badge">
+            <i
+              data-lucide="layers"
+              style="width: 14px; height: 14px; color: var(--color-primary)"
+            ></i>
+            <span id="level-text">LEVEL 0: NASIONAL</span>
           </div>
         </div>
+
+        <!-- Floating Map Legend (Bottom Left) -->
+        <div class="map-legend">
+          <div class="legend-title">Indikator Batas Wilayah</div>
+          <div class="legend-item">
+            <div
+              class="legend-color"
+              style="
+                background: rgba(192, 132, 252, 0.9);
+                border: 1px solid #c084fc;
+              "
+            ></div>
+            <span>Batas Provinsi</span>
+          </div>
+          <div class="legend-item">
+            <div
+              class="legend-color"
+              style="
+                background: rgba(56, 189, 248, 0.7);
+                border: 1px solid #38bdf8;
+              "
+            ></div>
+            <span>Batas Kota / Kabupaten</span>
+          </div>
+          <div class="legend-item">
+            <div
+              class="legend-color"
+              style="
+                background: rgba(52, 211, 153, 0.7);
+                border: 1px solid #34d399;
+              "
+            ></div>
+            <span>Batas Desa / Kelurahan</span>
+          </div>
+        </div>
+
+        <div id="map"></div>
       </main>
     </div>
 
     <script>
-      const map = L.map("map", { zoomControl: false }).setView(
-        [-2.5489, 118.0149],
-        5,
-      );
+      // Initialize Leaflet Map
+      const map = L.map("map", {
+        zoomControl: false,
+        preferCanvas: true,
+        scrollWheelZoom: true,
+      }).setView([-2.5489, 118.0149], 5);
+
+      // Relocate zoom control to bottom right corner
       L.control.zoom({ position: "bottomright" }).addTo(map);
 
-      L.tileLayer(
+      // Define Map Styles (Tile Layers)
+      const darkTiles = L.tileLayer(
+        "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+        {
+          attribution: "©OpenStreetMap ©CartoDB",
+        },
+      );
+      const lightTiles = L.tileLayer(
         "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
         {
-          attribution: "©OpenStreetMap, ©CartoDB",
+          attribution: "©OpenStreetMap ©CartoDB",
         },
-      ).addTo(map);
+      );
 
-      let currentMarker = null;
-      let boundaryLayer = null;
+      // Default to Dark Tiles
+      darkTiles.addTo(map);
 
-      const selectors = {
+      // Layer Groups
+      const layers = {
+        parent: L.layerGroup().addTo(map),
+        children: L.layerGroup().addTo(map),
+        points: L.layerGroup().addTo(map),
+      };
+
+      let state = { province: "", city: "", district: "" };
+      let geoJsonCache = new Map();
+      let searchResults = [];
+      let searchSelectedIndex = -1;
+
+      // DOM Selectors
+      const ui = {
         province: document.getElementById("province-select"),
         city: document.getElementById("city-select"),
         district: document.getElementById("district-select"),
         village: document.getElementById("village-select"),
-        stats: document.getElementById("province-stats"),
-        searchInput: document.getElementById("search-input"),
-        results: document.getElementById("search-results"),
-        panel: document.getElementById("details-panel"),
-        sidebar: document.getElementById("sidebar"),
+        pathText: document.getElementById("path-text"),
+        levelText: document.getElementById("level-text"),
         spinner: document.getElementById("loading-spinner"),
+        details: document.getElementById("details-panel"),
+        sidebar: document.getElementById("sidebar"),
+        search: document.getElementById("search-input"),
+        results: document.getElementById("search-results"),
+        searchClear: document.getElementById("search-clear"),
       };
 
-      function setLoader(loading) {
-        if (loading) selectors.spinner.classList.remove("hidden");
-        else selectors.spinner.classList.add("hidden");
-      }
+      // Load Icons
+      lucide.createIcons();
 
+      // Fetch with local caching helper
       async function apiFetch(url) {
-        setLoader(true);
+        if (geoJsonCache.has(url)) return geoJsonCache.get(url);
+        ui.spinner.classList.remove("hidden");
         try {
           const r = await fetch(url);
-          if (!r.ok) throw new Error("API Error");
-          return await r.json();
+          const data = await r.json();
+          geoJsonCache.set(url, data);
+          return data;
         } catch (e) {
-          console.error(e);
           return null;
         } finally {
-          setLoader(false);
+          ui.spinner.classList.add("hidden");
         }
       }
 
-      let provinceGeoJSON = null;
-
-      // Debounce helper for performance
-      function debounce(func, timeout = 300) {
-        let timer;
-        return (...args) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            func.apply(this, args);
-          }, timeout);
+      // GeoJSON Styling helper
+      function getStyles(isParent) {
+        return {
+          color: isParent
+            ? "rgba(192, 132, 252, 0.9)"
+            : "rgba(56, 189, 248, 0.7)", // Purple for parent boundary, Cyan for child boundaries
+          weight: isParent ? 4 : 2,
+          fillColor: isParent ? "transparent" : "#38bdf8",
+          fillOpacity: isParent ? 0 : 0.08,
+          dashArray: isParent ? null : "4, 4",
+          lineJoin: "round",
+          lineCap: "round",
         };
       }
 
-      // Fetch Provinces
-      apiFetch("/api/provinces").then((data) => {
-        if (data)
-          data.forEach((p) =>
-            selectors.province.add(new Option(p.name, p.name)),
+      // Main Render Map logic
+      async function renderMap(level, name, parentName = null) {
+        layers.parent.clearLayers();
+        layers.children.clearLayers();
+        layers.points.clearLayers();
+
+        ui.levelText.textContent = `LEVEL ${level}: ${["NASIONAL", "PROVINSI", "KOTA/KAB", "KECAMATAN", "DESA"][level]}`;
+        ui.pathText.textContent = parentName
+          ? `${parentName} > ${name}`.toUpperCase()
+          : name || "INDONESIA";
+
+        // Render Parent Boundary (Black/Thick Line or glowing purple)
+        if (level > 0) {
+          const url =
+            level === 1
+              ? "/api/geojson/provinces"
+              : `/api/geojson/cities?province=${encodeURIComponent(state.province)}`;
+          const data = await apiFetch(url);
+          if (data) {
+            const feat = data.features.find((f) => {
+              const n =
+                f.properties.NAME_1 ||
+                f.properties.name ||
+                f.properties.WADMKK ||
+                f.properties.kabupaten;
+              const target = name
+                .replace(/Kota|Kabupaten|Kab\./gi, "")
+                .trim()
+                .toUpperCase();
+              return (
+                n
+                  ?.toUpperCase()
+                  .replace(/KOTA|KABUPATEN|KAB\./gi, "")
+                  .trim() === target
+              );
+            });
+            if (feat) {
+              const geoLayer = L.geoJSON(feat, {
+                style: getStyles(true),
+              }).addTo(layers.parent);
+              if (level < 3)
+                map.flyToBounds(geoLayer.getBounds(), {
+                  padding: [60, 60],
+                  duration: 1.5,
+                });
+            }
+          }
+        }
+
+        // Level-specific child rendering
+        if (level === 1) {
+          // Prov -> Cities
+          const childData = await apiFetch(
+            `/api/geojson/cities?province=${encodeURIComponent(name)}`,
           );
+          if (childData)
+            L.geoJSON(childData, {
+              style: getStyles(false),
+              onEachFeature: (f, l) => {
+                const cName =
+                  f.properties.WADMKK ||
+                  f.properties.kabupaten ||
+                  f.properties.name;
+                l.bindTooltip(`<b>${cName.toUpperCase()}</b>`, {
+                  sticky: true,
+                  className: "map-tooltip",
+                });
+                l.on({
+                  mouseover: () =>
+                    l.setStyle({
+                      fillOpacity: 0.25,
+                      weight: 3,
+                      color: "#38bdf8",
+                    }),
+                  mouseout: () => l.setStyle(getStyles(false)),
+                  click: (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    ui.city.value = cName;
+                    handleCityChange();
+                  },
+                });
+              },
+            }).addTo(layers.children);
+        } else if (level === 2) {
+          // City -> Districts
+          const distData = await apiFetch(
+            `/api/geojson/districts?province=${encodeURIComponent(state.province)}&city=${encodeURIComponent(name)}`,
+          );
+          if (distData && distData.features.length > 0) {
+            L.geoJSON(distData, {
+              style: getStyles(false),
+              onEachFeature: (f, l) => {
+                const dName =
+                  f.properties.WADMKC ||
+                  f.properties.NAMOBJ ||
+                  f.properties.name;
+                l.bindTooltip(`<b>${dName.toUpperCase()}</b>`, {
+                  sticky: true,
+                  className: "map-tooltip",
+                });
+                l.on({
+                  mouseover: () =>
+                    l.setStyle({
+                      fillOpacity: 0.25,
+                      weight: 3,
+                      color: "#38bdf8",
+                    }),
+                  mouseout: () => l.setStyle(getStyles(false)),
+                  click: (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    ui.district.value = dName.toUpperCase();
+                    handleDistrictChange();
+                  },
+                });
+              },
+            }).addTo(layers.children);
+          }
+        } else if (level === 3) {
+          // District -> Villages
+          const villageData = await apiFetch(
+            `/api/geojson/villages?province=${encodeURIComponent(state.province)}&city=${encodeURIComponent(state.city)}&district=${encodeURIComponent(name)}`,
+          );
+          if (villageData && villageData.features.length > 0) {
+            L.geoJSON(villageData, {
+              style: {
+                color: "rgba(52, 211, 153, 0.7)",
+                weight: 2,
+                fillColor: "#34d399",
+                fillOpacity: 0.15,
+                dashArray: "3, 3",
+              },
+              onEachFeature: (f, l) => {
+                const vName =
+                  f.properties.village ||
+                  f.properties.NAMOBJ ||
+                  f.properties.name;
+                l.bindTooltip(`<b>${vName.toUpperCase()}</b>`, {
+                  sticky: true,
+                  className: "map-tooltip",
+                });
+                l.on({
+                  mouseover: () =>
+                    l.setStyle({
+                      fillOpacity: 0.35,
+                      color: "#34d399",
+                      weight: 3,
+                    }),
+                  mouseout: () =>
+                    l.setStyle({
+                      color: "rgba(52, 211, 153, 0.7)",
+                      weight: 2,
+                      fillOpacity: 0.15,
+                    }),
+                  click: (e) => {
+                    L.DomEvent.stopPropagation(e);
+                    ui.village.value = vName.toUpperCase();
+                    handleVillageChange();
+                  },
+                });
+              },
+            }).addTo(layers.children);
+          }
+
+          // Plot high-precision marker points
+          const villages = await apiFetch(
+            `/api/villages?district=${encodeURIComponent(name)}`,
+          );
+          const first = villages.find((v) => v.lat);
+          if (first) map.flyTo([first.lat, first.lng], 14, { duration: 1.2 });
+          villages.forEach((v) => {
+            L.circleMarker([v.lat, v.lng], {
+              radius: 6,
+              color: "#111827",
+              weight: 1.5,
+              fillColor: "#34d399",
+              fillOpacity: 0.95,
+            })
+              .addTo(layers.points)
+              .bindTooltip(v.name, { className: "map-tooltip" })
+              .on("click", () => {
+                ui.village.value = v.name;
+                handleVillageChange();
+              });
+          });
+        }
+      }
+
+      async function handleProvinceChange() {
+        const val = ui.province.value;
+        if (!val) {
+          resetAll();
+          return;
+        }
+        state.province = val;
+        await renderMap(1, val);
+        const cities = await apiFetch(
+          `/api/cities?province=${encodeURIComponent(val)}`,
+        );
+        ui.city.innerHTML = '<option value="">-- PILIH KOTA --</option>';
+        cities.forEach((c) => ui.city.add(new Option(c.name, c.name)));
+        ui.city.disabled = false;
+        ui.district.disabled = ui.village.disabled = true;
+        ui.district.innerHTML =
+          '<option value="">-- PILIH KECAMATAN --</option>';
+        ui.village.innerHTML = '<option value="">-- PILIH DESA --</option>';
+        ui.details.classList.add("hidden");
+      }
+
+      async function handleCityChange() {
+        const val = ui.city.value;
+        if (!val) return;
+        state.city = val;
+        await renderMap(2, val, state.province);
+        const dists = await apiFetch(
+          `/api/districts?city=${encodeURIComponent(val)}&province=${encodeURIComponent(state.province)}`,
+        );
+        ui.district.innerHTML =
+          '<option value="">-- PILIH KECAMATAN --</option>';
+        dists.forEach((d) => ui.district.add(new Option(d.name, d.name)));
+        ui.district.disabled = false;
+        ui.village.disabled = true;
+        ui.village.innerHTML = '<option value="">-- PILIH DESA --</option>';
+        ui.details.classList.add("hidden");
+      }
+
+      async function handleDistrictChange() {
+        const val = ui.district.value;
+        if (!val) return;
+        state.district = val;
+        await renderMap(3, val, state.province, state.city);
+        const villages = await apiFetch(
+          `/api/villages?district=${encodeURIComponent(val)}`,
+        );
+        ui.village.innerHTML = '<option value="">-- PILIH DESA --</option>';
+        villages.forEach((v) => ui.village.add(new Option(v.name, v.name)));
+        ui.village.disabled = false;
+        ui.details.classList.add("hidden");
+
+        const first = villages.find((v) => v.lat);
+        if (first) {
+          const allSame = villages.every(
+            (v) => v.lat === first.lat && v.lng === first.lng,
+          );
+          map.flyTo([first.lat, first.lng], allSame ? 13 : 14, {
+            duration: 1.5,
+          });
+          layers.points.clearLayers();
+          villages.forEach((v) => {
+            L.circleMarker([v.lat, v.lng], {
+              radius: 7,
+              color: "#111827",
+              weight: 2,
+              fillColor: "#34d399",
+              fillOpacity: 0.95,
+            })
+              .addTo(layers.points)
+              .bindTooltip(v.name, { className: "map-tooltip" })
+              .on("click", () => {
+                ui.village.value = v.name;
+                handleVillageChange();
+              });
+          });
+        }
+      }
+
+      async function handleVillageChange() {
+        const val = ui.village.value;
+        const villages = await apiFetch(
+          `/api/villages?district=${encodeURIComponent(ui.district.value)}`,
+        );
+        const v = villages.find((item) => item.name === val);
+        if (v) {
+          let lat = v.lat,
+            lng = v.lng;
+          const idx = villages.indexOf(v);
+          const sameCount = villages.filter(
+            (item) => item.lat === v.lat && item.lng === v.lng,
+          ).length;
+          if (sameCount > 1) {
+            const angle = idx * ((2 * Math.PI) / sameCount);
+            lat += Math.cos(angle) * 0.0015;
+            lng += Math.sin(angle) * 0.0015;
+          }
+
+          map.flyTo([lat, lng], 16, { duration: 1.2 });
+          layers.points.clearLayers();
+
+          // Custom Leaflet DivIcon for premium pulsing marker
+          const pulseIcon = L.divIcon({
+            className: "custom-pulse-marker",
+            html: `<div style="width:16px; height:16px; background:#34d399; border:3px solid #fff; border-radius:50%; box-shadow:0 0 10px #34d399; animation: marker-pulse 1.5s infinite"></div>
+                   <style>
+                   @keyframes marker-pulse {
+                     0% { box-shadow: 0 0 0 0px rgba(52, 211, 153, 0.7); }
+                     70% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+                     100% { box-shadow: 0 0 0 0px rgba(52, 211, 153, 0); }
+                   }
+                   </style>`,
+            iconSize: [16, 16],
+            iconAnchor: [8, 8],
+          });
+
+          L.marker([lat, lng], { icon: pulseIcon })
+            .addTo(layers.points)
+            .bindPopup(
+              `<b style="color:var(--bg-app); font-weight:800; font-size:0.95rem">${v.name}</b><br><span style="color:#6b7280; font-weight:600; font-size:0.75rem">Kec. ${ui.district.value}</span>`,
+              {
+                closeButton: false,
+                offset: L.point(0, -6),
+              },
+            )
+            .openPopup();
+
+          showInfo(v);
+          setTimeout(() => {
+            ui.sidebar.scrollTo({
+              top: ui.sidebar.scrollHeight,
+              behavior: "smooth",
+            });
+          }, 400);
+        }
+      }
+
+      function showInfo(v) {
+        ui.details.classList.remove("hidden");
+        document.getElementById("view-desa").textContent = v.name;
+        document.getElementById("view-kec").textContent = ui.district.value;
+        document.getElementById("view-kota").textContent = ui.city.value;
+        document.getElementById("view-prov").textContent = ui.province.value;
+        document.getElementById("view-zip").textContent = v.postal_code;
+        document.getElementById("view-coords").textContent =
+          `${v.lat.toFixed(5)}, ${v.lng.toFixed(5)}`;
+      }
+
+      function resetAll() {
+        map.flyTo([-2.5489, 118.0149], 5, { duration: 1.5 });
+        layers.parent.clearLayers();
+        layers.children.clearLayers();
+        layers.points.clearLayers();
+        ui.pathText.textContent = "INDONESIA";
+        ui.levelText.textContent = "LEVEL 0: NASIONAL";
+        ui.city.disabled = ui.district.disabled = ui.village.disabled = true;
+        ui.city.innerHTML = '<option value="">-- PILIH KOTA --</option>';
+        ui.district.innerHTML =
+          '<option value="">-- PILIH KECAMATAN --</option>';
+        ui.village.innerHTML = '<option value="">-- PILIH DESA --</option>';
+        ui.details.classList.add("hidden");
+        ui.province.value = "";
+        ui.search.value = "";
+        ui.searchClear.classList.add("hidden");
+        searchResults = [];
+        searchSelectedIndex = -1;
+      }
+
+      // Event Listeners for selectors
+      ui.province.onchange = handleProvinceChange;
+      ui.city.onchange = handleCityChange;
+      ui.district.onchange = handleDistrictChange;
+      ui.village.onchange = handleVillageChange;
+      document.getElementById("reset-btn").onclick = resetAll;
+
+      // Click Map handler for nearby discovery
+      map.on("click", async (e) => {
+        const { lat, lng } = e.latlng;
+        const data = await apiFetch(`/api/nearby?lat=${lat}&lng=${lng}`);
+        if (data && data.length > 0) {
+          const item = data[0];
+          ui.province.value = item.province;
+          await handleProvinceChange();
+
+          const target = item.city
+            .toUpperCase()
+            .replace(/KOTA|KABUPATEN|KAB\./gi, "")
+            .trim();
+          const cityOpt = [...ui.city.options].find((o) =>
+            o.text.toUpperCase().includes(target),
+          );
+          if (cityOpt) {
+            ui.city.value = cityOpt.value;
+            await handleCityChange();
+
+            ui.district.value = item.district;
+            await handleDistrictChange();
+
+            ui.village.value = item.village;
+            handleVillageChange();
+          }
+        }
       });
 
-      selectors.province.onchange = async () => {
-        const prov = selectors.province.value;
-        resetDownstream("province");
-        if (!prov) return;
-
-        setLoader(true);
-        // Stats & Boundary concurrently
-        Promise.all([
-          apiFetch(`/api/stats?province=${encodeURIComponent(prov)}`),
-          provinceGeoJSON
-            ? Promise.resolve(provinceGeoJSON)
-            : apiFetch("/api/geojson/provinces"),
-        ])
-          .then(([stats, geoData]) => {
-            if (stats) {
-              document.getElementById("stat-cities").textContent =
-                `${stats.cities} Kota`;
-              document.getElementById("stat-districts").textContent =
-                `${stats.districts} Kec`;
-              document.getElementById("stat-villages").textContent =
-                `${stats.villages} Desa`;
-              selectors.stats.classList.remove("hidden");
-            }
-
-            if (geoData) {
-              provinceGeoJSON = geoData;
-              showBoundary(prov, geoData);
-            }
-          })
-          .finally(() => setLoader(false));
-
-        // Load Cities
-        const data = await apiFetch(
-          `/api/cities?province=${encodeURIComponent(prov)}`,
-        );
-        if (data) {
-          data.forEach((c) => {
-            const opt = new Option(c.name, c.name);
-            opt.dataset.lat = c.lat;
-            opt.dataset.lng = c.lng;
-            selectors.city.add(opt);
-          });
-          selectors.city.disabled = false;
-        }
-      };
-
-      selectors.city.onchange = async () => {
-        const city = selectors.city.value;
-        const prov = selectors.province.value;
-        resetDownstream("city");
-        if (!city) return;
-
-        const opt = selectors.city.selectedOptions[0];
-        if (opt.dataset.lat && opt.dataset.lat !== "null") {
-          moveToLocation(
-            parseFloat(opt.dataset.lat),
-            parseFloat(opt.dataset.lng),
-            11,
-            city,
-          );
-        }
-
-        const data = await apiFetch(
-          `/api/districts?city=${encodeURIComponent(city)}&province=${encodeURIComponent(prov)}`,
-        );
-        if (data) {
-          data.forEach((d) => {
-            const o = new Option(d.name, d.name);
-            o.dataset.lat = d.lat;
-            o.dataset.lng = d.lng;
-            selectors.district.add(o);
-          });
-          selectors.district.disabled = false;
-        }
-      };
-
-      selectors.district.onchange = async () => {
-        const dist = selectors.district.value;
-        const city = selectors.city.value;
-        resetDownstream("district");
-        if (!dist) return;
-
-        const opt = selectors.district.selectedOptions[0];
-        if (opt.dataset.lat && opt.dataset.lat !== "null") {
-          moveToLocation(
-            parseFloat(opt.dataset.lat),
-            parseFloat(opt.dataset.lng),
-            13,
-            dist,
-          );
-        }
-
-        const data = await apiFetch(
-          `/api/villages?district=${encodeURIComponent(dist)}&city=${encodeURIComponent(city)}`,
-        );
-        if (data) {
-          data.forEach((v) => {
-            const o = new Option(v.name, v.name);
-            o.dataset.zip = v.postal_code;
-            o.dataset.lat = v.lat;
-            o.dataset.lng = v.lng;
-            selectors.village.add(o);
-          });
-          selectors.village.disabled = false;
-        }
-      };
-
-      selectors.village.onchange = () => {
-        const vName = selectors.village.value;
-        if (!vName) return;
-        const opt = selectors.village.selectedOptions[0];
-        const data = {
-          village: vName,
-          district: selectors.district.value,
-          city: selectors.city.value,
-          province: selectors.province.value,
-          postal_code: opt.dataset.zip,
-          latitude: opt.dataset.lat,
-          longitude: opt.dataset.lng,
-        };
-        if (data.latitude && data.latitude !== "null")
-          moveToLocation(
-            parseFloat(data.latitude),
-            parseFloat(data.longitude),
-            15,
-            vName,
-          );
-        showDetails(data);
-        if (window.innerWidth < 900) {
-          selectors.sidebar.scrollTo({
-            top: selectors.sidebar.scrollHeight,
-            behavior: "smooth",
-          });
-        }
-      };
-
-      function resetDownstream(level) {
-        if (level === "province") {
-          selectors.city.innerHTML = '<option value="">Pilih Kota</option>';
-          selectors.city.disabled = true;
-          selectors.stats.classList.add("hidden");
-        }
-        if (level === "province" || level === "city") {
-          selectors.district.innerHTML =
-            '<option value="">Pilih Kecamatan</option>';
-          selectors.district.disabled = true;
-        }
-        selectors.village.innerHTML = '<option value="">Pilih Desa</option>';
-        selectors.village.disabled = true;
-        selectors.panel.classList.add("hidden");
-      }
-
-      function showBoundary(name, geoData) {
-        if (boundaryLayer) map.removeLayer(boundaryLayer);
-        const feature = geoData.features.find(
-          (f) =>
-            (f.properties.NAME_1 &&
-              f.properties.NAME_1.toUpperCase() === name.toUpperCase()) ||
-            (f.properties.name &&
-              f.properties.name.toUpperCase() === name.toUpperCase()),
-        );
-        if (feature) {
-          boundaryLayer = L.geoJSON(feature, {
-            style: { color: "#c0392b", weight: 2, fillOpacity: 0.1 },
-          }).addTo(map);
-          map.fitBounds(boundaryLayer.getBounds());
-        }
-      }
-
-      function moveToLocation(lat, lng, zoom, label) {
-        map.flyTo([lat, lng], zoom, { duration: 1.5 });
-        if (currentMarker) map.removeLayer(currentMarker);
-        currentMarker = L.marker([lat, lng])
-          .addTo(map)
-          .bindPopup(`<b>${label}</b>`)
-          .openPopup();
-      }
-
-      function showDetails(data) {
-        selectors.panel.classList.remove("hidden");
-        const rtRw = `RT 01/RW 01, ${data.village}, ${data.city}`;
-        document.getElementById("addr-2").textContent = rtRw;
-        document.getElementById("addr-city").textContent = data.city;
-        document.getElementById("addr-prov").textContent = data.province;
-        document.getElementById("addr-dist").textContent = data.district;
-        document.getElementById("addr-vill").textContent = data.village;
-        document.getElementById("addr-zip").textContent = data.postal_code;
-        document.getElementById("gmaps-link").href =
-          `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
-        document.getElementById("copy-full-addr").onclick = () => {
-          const full = `${document.getElementById("addr-1").textContent}, ${rtRw}, ${data.city}, ${data.province}, ${data.postal_code}, Indonesia`;
-          copyToClipboard(full, "Alamat lengkap disalin!");
+      // Debouncing utility
+      function debounce(func, wait) {
+        let timeout;
+        return function (...args) {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => func.apply(this, args), wait);
         };
       }
 
-      window.copyText = (id) =>
-        copyToClipboard(document.getElementById(id).textContent, "Disalin!");
+      // Autocomplete Selection logic
+      async function selectSearchResult(res) {
+        ui.results.classList.add("hidden");
+        ui.search.value = res.village;
+        ui.searchClear.classList.remove("hidden");
+        ui.province.value = res.province;
+        await handleProvinceChange();
 
-      function copyToClipboard(text, msg) {
-        navigator.clipboard.writeText(text).then(() => {
-          const toast = document.createElement("div");
-          toast.className = "toast";
-          toast.textContent = msg;
-          document.body.appendChild(toast);
-          setTimeout(() => toast.remove(), 2000);
+        const target = res.city
+          .toUpperCase()
+          .replace(/KOTA|KABUPATEN|KAB\./gi, "")
+          .trim();
+        const cityOpt = [...ui.city.options].find((o) =>
+          o.text.toUpperCase().includes(target),
+        );
+        if (cityOpt) {
+          ui.city.value = cityOpt.value;
+          await handleCityChange();
+
+          ui.district.value = res.district;
+          await handleDistrictChange();
+
+          ui.village.value = res.village;
+          handleVillageChange();
+        }
+        searchSelectedIndex = -1;
+      }
+
+      // Input listening with debounced API requests
+      ui.search.oninput = debounce(async (e) => {
+        const q = e.target.value;
+        if (q.length > 0) {
+          ui.searchClear.classList.remove("hidden");
+        } else {
+          ui.searchClear.classList.add("hidden");
+        }
+
+        if (q.length < 3) {
+          ui.results.classList.add("hidden");
+          searchResults = [];
+          searchSelectedIndex = -1;
+          return;
+        }
+
+        const results = await apiFetch(
+          `/api/search?q=${encodeURIComponent(q)}`,
+        );
+        searchResults = results || [];
+        searchSelectedIndex = -1;
+
+        ui.results.innerHTML = "";
+
+        if (searchResults.length === 0) {
+          const emptyMsg = document.createElement("div");
+          emptyMsg.style.padding = "0.75rem 1rem";
+          emptyMsg.style.color = "var(--text-dim)";
+          emptyMsg.style.fontSize = "0.8rem";
+          emptyMsg.textContent = "Tidak ditemukan hasil.";
+          ui.results.appendChild(emptyMsg);
+          ui.results.classList.remove("hidden");
+          return;
+        }
+
+        ui.results.classList.remove("hidden");
+
+        searchResults.forEach((res, index) => {
+          const item = document.createElement("div");
+          item.className = "search-item";
+
+          // Format hierarchical path
+          const cleanCity = res.city.replace(/^(Kota|Kabupaten)\s+/i, "");
+          const cleanProv = res.province.replace(/^(Provinsi)\s+/i, "");
+
+          item.innerHTML = `
+              <span class="item-village">${res.village}</span>
+              <span class="item-path">Kec. ${res.district}, ${cleanCity}, ${cleanProv}</span>
+            `;
+
+          item.onclick = () => selectSearchResult(res);
+          ui.results.appendChild(item);
+        });
+      }, 250);
+
+      // Search Keyboard Navigation
+      ui.search.addEventListener("keydown", (e) => {
+        if (ui.results.classList.contains("hidden") || !searchResults.length)
+          return;
+
+        const items = ui.results.querySelectorAll(".search-item");
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          searchSelectedIndex =
+            (searchSelectedIndex + 1) % searchResults.length;
+          updateSearchSelection(items);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          searchSelectedIndex =
+            (searchSelectedIndex - 1 + searchResults.length) %
+            searchResults.length;
+          updateSearchSelection(items);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          if (
+            searchSelectedIndex >= 0 &&
+            searchSelectedIndex < searchResults.length
+          ) {
+            selectSearchResult(searchResults[searchSelectedIndex]);
+          }
+        } else if (e.key === "Escape") {
+          ui.results.classList.add("hidden");
+          searchSelectedIndex = -1;
+        }
+      });
+
+      function updateSearchSelection(items) {
+        items.forEach((item, idx) => {
+          if (idx === searchSelectedIndex) {
+            item.classList.add("selected");
+            item.scrollIntoView({ block: "nearest" });
+          } else {
+            item.classList.remove("selected");
+          }
         });
       }
 
-      document.getElementById("close-details").onclick = () =>
-        selectors.panel.classList.add("hidden");
-
-      // Search logic with Debounce
-      selectors.searchInput.oninput = debounce(async (e) => {
-        const q = e.target.value;
-        if (q.length < 3) {
-          selectors.results.innerHTML = "";
-          selectors.results.classList.remove("active");
-          return;
-        }
-        const data = await apiFetch(`/api/search?q=${encodeURIComponent(q)}`);
-        if (data) {
-          selectors.results.innerHTML = "";
-          selectors.results.classList.add("active");
-          data.forEach((item) => {
-            const div = document.createElement("div");
-            div.className = "search-item";
-            div.innerHTML = `<div class="si-title">${item.village}</div><div class="si-subtitle">${item.district}, ${item.city}</div>`;
-            div.onclick = () => {
-              moveToLocation(item.latitude, item.longitude, 15, item.village);
-              showDetails(item);
-              selectors.results.classList.remove("active");
-              selectors.searchInput.value = item.village;
-            };
-            selectors.results.appendChild(div);
-          });
+      // Close autocomplete on clicking outside
+      document.addEventListener("click", (e) => {
+        if (!ui.search.contains(e.target) && !ui.results.contains(e.target)) {
+          ui.results.classList.add("hidden");
         }
       });
 
-      document.getElementById("near-me-btn").onclick = () => {
-        if (!navigator.geolocation) return alert("Geolocation tidak didukung");
-        const btn = document.getElementById("near-me-btn");
-        const originalHtml = btn.innerHTML;
-        btn.innerHTML = "⌛ Mencari...";
-        setLoader(true);
-        navigator.geolocation.getCurrentPosition(
-          async (pos) => {
-            const { latitude, longitude } = pos.coords;
-            const data = await apiFetch(
-              `/api/nearby?lat=${latitude}&lng=${longitude}`,
-            );
-            btn.innerHTML = originalHtml;
-            setLoader(false);
-            if (data && data.length > 0) {
-              moveToLocation(latitude, longitude, 14, "Lokasi Anda");
-              showDetails(data[0]);
-            }
-          },
-          () => {
-            alert("Gagal mendapatkan lokasi");
-            btn.innerHTML = originalHtml;
-            setLoader(false);
-          },
-        );
+      // Clear search input button
+      ui.searchClear.onclick = () => {
+        ui.search.value = "";
+        ui.searchClear.classList.add("hidden");
+        ui.results.classList.add("hidden");
+        searchResults = [];
+        searchSelectedIndex = -1;
+        ui.search.focus();
+      };
+
+      // Populate Provinces List initially
+      apiFetch("/api/provinces").then((data) => {
+        if (data)
+          data.forEach((p) => ui.province.add(new Option(p.name, p.name)));
+      });
+
+      // Map Style switching controls
+      document.getElementById("style-dark").onclick = () => {
+        map.removeLayer(lightTiles);
+        darkTiles.addTo(map);
+        document.getElementById("style-dark").classList.add("active");
+        document.getElementById("style-light").classList.remove("active");
+      };
+
+      document.getElementById("style-light").onclick = () => {
+        map.removeLayer(darkTiles);
+        lightTiles.addTo(map);
+        document.getElementById("style-light").classList.add("active");
+        document.getElementById("style-dark").classList.remove("active");
+      };
+
+      // Address Card actions
+      window.copyFullAddr = () => {
+        const full = `${document.getElementById("view-desa").textContent}, ${document.getElementById("view-kec").textContent}, ${document.getElementById("view-kota").textContent}, ${document.getElementById("view-prov").textContent}, ${document.getElementById("view-zip").textContent}, Indonesia`;
+        navigator.clipboard.writeText(full);
+
+        const btn = document.querySelector(".btn-copy");
+        const origHtml = btn.innerHTML;
+        btn.innerHTML = `<i data-lucide="check" style="width: 14px; height: 14px;"></i> Tersalin!`;
+        lucide.createIcons();
+
+        setTimeout(() => {
+          btn.innerHTML = origHtml;
+          lucide.createIcons();
+        }, 1800);
+      };
+
+      window.shareAddr = () => {
+        const full = `📍 *Lokasi Terpilih via IndoMap PRO*:\n\n*Desa/Kel:* ${document.getElementById("view-desa").textContent}\n*Kecamatan:* ${document.getElementById("view-kec").textContent}\n*Kota/Kab:* ${document.getElementById("view-kota").textContent}\n*Provinsi:* ${document.getElementById("view-prov").textContent}\n*Kode Pos:* ${document.getElementById("view-zip").textContent}\n*Koordinat:* ${document.getElementById("view-coords").textContent}\n\nBuka di peta:\nhttps://www.google.com/maps/search/?api=1&query=${encodeURIComponent(document.getElementById("view-coords").textContent)}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(full)}`);
+      };
+
+      window.openGoogleMaps = () => {
+        const coords = document.getElementById("view-coords").textContent;
+        if (coords && coords !== "-") {
+          window.open(
+            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(coords)}`,
+          );
+        }
       };
     </script>
-    <style>
-      .toast {
-        position: fixed;
-        bottom: 2rem;
-        left: 50%;
-        transform: translateX(-50%);
-        background: var(--dark);
-        color: white;
-        padding: 0.75rem 1.5rem;
-        border-radius: 50px;
-        font-weight: 600;
-        font-size: 0.85rem;
-        z-index: 9999;
-        box-shadow: var(--shadow-lg);
-        animation: slideUp 0.3s ease-out;
-      }
-      @keyframes slideUp {
-        from {
-          transform: translate(-50%, 20px);
-          opacity: 0;
-        }
-        to {
-          transform: translate(-50%, 0);
-          opacity: 1;
-        }
-      }
-    </style>
   </body>
 </html>
