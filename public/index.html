@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IndoMap Pro - Advanced Administrative Explorer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+    <div id="app">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="icon">🇮🇩</span>
+                    <h1>IndoMap <span class="badge">Pro</span></h1>
+                </div>
+                <p>Generator Alamat & Eksplorasi Wilayah</p>
+            </div>
+
+            <div class="search-container">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Cari Desa, Kota, atau Kecamatan...">
+                </div>
+                <div id="search-results" class="search-results"></div>
+            </div>
+
+            <div class="filters">
+                <div class="field">
+                    <label>Provinsi</label>
+                    <select id="province-select">
+                        <option value="">Pilih Provinsi</option>
+                    </select>
+                </div>
+                
+                <div id="province-stats" class="stats-mini hidden">
+                    <span id="stat-cities">0 Kota</span>
+                    <span id="stat-districts">0 Kec</span>
+                    <span id="stat-villages">0 Desa</span>
+                </div>
+
+                <div class="field">
+                    <label>Kota / Kabupaten</label>
+                    <select id="city-select" disabled>
+                        <option value="">Pilih Kota</option>
+                    </select>
+                </div>
+                
+                <div class="field">
+                    <label>Kecamatan</label>
+                    <select id="district-select" disabled>
+                        <option value="">Pilih Kecamatan</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Kelurahan / Desa</label>
+                    <select id="village-select" disabled>
+                        <option value="">Pilih Desa</option>
+                    </select>
+                </div>
+
+                <button id="near-me-btn" class="btn-primary">
+                    <span>📍</span> Cari Disekitar Saya
+                </button>
+            </div>
+
+            <div id="details-panel" class="details-panel hidden">
+                <div class="details-header">
+                    <h2>📦 Alamat Lengkap</h2>
+                    <button id="close-details" title="Tutup">×</button>
+                </div>
+                <div class="details-content">
+                    <div class="address-card" id="address-card">
+                        <div class="field-group">
+                            <label>Alamat 1 (Bisa Diedit)</label>
+                            <div class="copy-field">
+                                <span id="addr-1" class="value text-editable" contenteditable="true" spellcheck="false">Jl. Melati No. 145</span>
+                                <button class="copy-btn" onclick="copyText('addr-1')" title="Salin">⧉</button>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Alamat 2</label>
+                            <div class="copy-field">
+                                <span id="addr-2" class="value">-</span>
+                                <button class="copy-btn" onclick="copyText('addr-2')" title="Salin">⧉</button>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Kota / Kabupaten</label>
+                            <div class="copy-field">
+                                <span id="addr-city" class="value">-</span>
+                                <button class="copy-btn" onclick="copyText('addr-city')" title="Salin">⧉</button>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Provinsi</label>
+                            <div class="copy-field">
+                                <span id="addr-prov" class="value">-</span>
+                                <button class="copy-btn" onclick="copyText('addr-prov')" title="Salin">⧉</button>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Kecamatan</label>
+                            <div class="copy-field">
+                                <span id="addr-dist" class="value">-</span>
+                                <button class="copy-btn" onclick="copyText('addr-dist')" title="Salin">⧉</button>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Kelurahan / Desa</label>
+                            <div class="copy-field">
+                                <span id="addr-vill" class="value">-</span>
+                                <button class="copy-btn" onclick="copyText('addr-vill')" title="Salin">⧉</button>
+                            </div>
+                        </div>
+                        <div class="field-group highlight">
+                            <label>Kode Pos</label>
+                            <div class="copy-field">
+                                <span id="addr-zip" class="value">-</span>
+                                <button class="copy-btn" onclick="copyText('addr-zip')" title="Salin">⧉</button>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Negara</label>
+                            <div class="copy-field">
+                                <span id="addr-country" class="value">Indonesia</span>
+                                <button class="copy-btn" onclick="copyText('addr-country')" title="Salin">⧉</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-outline" id="copy-full-addr">Salin Alamat Lengkap</button>
+                        <a id="gmaps-link" href="#" target="_blank" class="btn-outline">Navigasi Peta</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="map-container">
+            <div id="map"></div>
+            <div class="map-overlay">
+                <div class="stats-badge">
+                    <span id="location-count">81,248</span> Lokasi Terverifikasi
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const map = L.map('map', { zoomControl: false }).setView([-2.5489, 118.0149], 5);
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+        
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+            attribution: '©OpenStreetMap, ©CartoDB'
+        }).addTo(map);
+
+        let currentMarker = null;
+        let boundaryLayer = null;
+
+        const selectors = {
+            province: document.getElementById('province-select'),
+            city: document.getElementById('city-select'),
+            district: document.getElementById('district-select'),
+            village: document.getElementById('village-select'),
+            stats: document.getElementById('province-stats'),
+            searchInput: document.getElementById('search-input'),
+            results: document.getElementById('search-results'),
+            panel: document.getElementById('details-panel'),
+            sidebar: document.getElementById('sidebar')
+        };
+
+        let provinceGeoJSON = null;
+
+        // Debounce helper for performance
+        function debounce(func, timeout = 300) {
+            let timer;
+            return (...args) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => { func.apply(this, args); }, timeout);
+            };
+        }
+
+        // Fetch Provinces
+        fetch('/api/provinces').then(r => r.json()).then(data => {
+            data.forEach(p => selectors.province.add(new Option(p.name, p.name)));
+        });
+
+        selectors.province.onchange = async () => {
+            const prov = selectors.province.value;
+            resetDownstream('province');
+            if (!prov) return;
+
+            // Stats & Boundary concurrently
+            Promise.all([
+                fetch(`/api/stats?province=${encodeURIComponent(prov)}`).then(r => r.json()),
+                provinceGeoJSON ? Promise.resolve(provinceGeoJSON) : fetch('/api/geojson/provinces').then(r => r.json())
+            ]).then(([stats, geoData]) => {
+                document.getElementById('stat-cities').textContent = `${stats.cities} Kota`;
+                document.getElementById('stat-districts').textContent = `${stats.districts} Kec`;
+                document.getElementById('stat-villages').textContent = `${stats.villages} Desa`;
+                selectors.stats.classList.remove('hidden');
+                
+                provinceGeoJSON = geoData;
+                showBoundary(prov, geoData);
+            });
+
+            // Load Cities
+            const data = await fetch(`/api/cities?province=${encodeURIComponent(prov)}`).then(r => r.json());
+            data.forEach(c => {
+                const opt = new Option(c.name, c.name);
+                opt.dataset.lat = c.lat; opt.dataset.lng = c.lng;
+                selectors.city.add(opt);
+            });
+            selectors.city.disabled = false;
+        };
+
+        selectors.city.onchange = async () => {
+            const city = selectors.city.value;
+            const prov = selectors.province.value;
+            resetDownstream('city');
+            if (!city) return;
+
+            const opt = selectors.city.selectedOptions[0];
+            if (opt.dataset.lat && opt.dataset.lat !== 'null') {
+                moveToLocation(parseFloat(opt.dataset.lat), parseFloat(opt.dataset.lng), 11, city);
+            }
+
+            const data = await fetch(`/api/districts?city=${encodeURIComponent(city)}&province=${encodeURIComponent(prov)}`).then(r => r.json());
+            data.forEach(d => {
+                const o = new Option(d.name, d.name);
+                o.dataset.lat = d.lat; o.dataset.lng = d.lng;
+                selectors.district.add(o);
+            });
+            selectors.district.disabled = false;
+        };
+
+        selectors.district.onchange = async () => {
+            const dist = selectors.district.value;
+            const city = selectors.city.value;
+            resetDownstream('district');
+            if (!dist) return;
+
+            const opt = selectors.district.selectedOptions[0];
+            if (opt.dataset.lat && opt.dataset.lat !== 'null') {
+                moveToLocation(parseFloat(opt.dataset.lat), parseFloat(opt.dataset.lng), 13, dist);
+            }
+
+            const data = await fetch(`/api/villages?district=${encodeURIComponent(dist)}&city=${encodeURIComponent(city)}`).then(r => r.json());
+            data.forEach(v => {
+                const o = new Option(v.name, v.name);
+                o.dataset.zip = v.postal_code;
+                o.dataset.lat = v.lat; o.dataset.lng = v.lng;
+                selectors.village.add(o);
+            });
+            selectors.village.disabled = false;
+        };
+
+        selectors.village.onchange = () => {
+            const vName = selectors.village.value;
+            if (!vName) return;
+            const opt = selectors.village.selectedOptions[0];
+            const data = {
+                village: vName, district: selectors.district.value,
+                city: selectors.city.value, province: selectors.province.value,
+                postal_code: opt.dataset.zip, latitude: opt.dataset.lat, longitude: opt.dataset.lng
+            };
+            if (data.latitude && data.latitude !== 'null') moveToLocation(parseFloat(data.latitude), parseFloat(data.longitude), 15, vName);
+            showDetails(data);
+            if (window.innerWidth < 900) {
+                selectors.sidebar.scrollTo({ top: selectors.sidebar.scrollHeight, behavior: 'smooth' });
+            }
+        };
+
+        function resetDownstream(level) {
+            if (level === 'province') { selectors.city.innerHTML = '<option value="">Pilih Kota</option>'; selectors.city.disabled = true; selectors.stats.classList.add('hidden'); }
+            if (level === 'province' || level === 'city') { selectors.district.innerHTML = '<option value="">Pilih Kecamatan</option>'; selectors.district.disabled = true; }
+            selectors.village.innerHTML = '<option value="">Pilih Desa</option>'; selectors.village.disabled = true;
+            selectors.panel.classList.add('hidden');
+        }
+
+        function showBoundary(name, geoData) {
+            if (boundaryLayer) map.removeLayer(boundaryLayer);
+            const feature = geoData.features.find(f => (f.properties.NAME_1 && f.properties.NAME_1.toUpperCase() === name.toUpperCase()) || (f.properties.name && f.properties.name.toUpperCase() === name.toUpperCase()));
+            if (feature) {
+                boundaryLayer = L.geoJSON(feature, { style: { color: '#c0392b', weight: 2, fillOpacity: 0.1 } }).addTo(map);
+                map.fitBounds(boundaryLayer.getBounds());
+            }
+        }
+
+        function moveToLocation(lat, lng, zoom, label) {
+            map.flyTo([lat, lng], zoom, { duration: 1.5 });
+            if (currentMarker) map.removeLayer(currentMarker);
+            currentMarker = L.marker([lat, lng]).addTo(map).bindPopup(`<b>${label}</b>`).openPopup();
+        }
+
+        function showDetails(data) {
+            selectors.panel.classList.remove('hidden');
+            const rtRw = `RT 01/RW 01, ${data.village}, ${data.city}`;
+            document.getElementById('addr-2').textContent = rtRw;
+            document.getElementById('addr-city').textContent = data.city;
+            document.getElementById('addr-prov').textContent = data.province;
+            document.getElementById('addr-dist').textContent = data.district;
+            document.getElementById('addr-vill').textContent = data.village;
+            document.getElementById('addr-zip').textContent = data.postal_code;
+            document.getElementById('gmaps-link').href = `https://www.google.com/maps?q=${data.latitude},${data.longitude}`;
+            document.getElementById('copy-full-addr').onclick = () => {
+                const full = `${document.getElementById('addr-1').textContent}, ${rtRw}, ${data.city}, ${data.province}, ${data.postal_code}, Indonesia`;
+                copyToClipboard(full, "Alamat lengkap disalin!");
+            };
+        }
+
+        window.copyText = (id) => copyToClipboard(document.getElementById(id).textContent, "Disalin!");
+
+        function copyToClipboard(text, msg) {
+            navigator.clipboard.writeText(text).then(() => {
+                const toast = document.createElement('div');
+                toast.className = 'toast'; toast.textContent = msg;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            });
+        }
+
+        document.getElementById('close-details').onclick = () => selectors.panel.classList.add('hidden');
+
+        // Search logic with Debounce
+        selectors.searchInput.oninput = debounce(async (e) => {
+            const q = e.target.value;
+            if (q.length < 3) { selectors.results.innerHTML = ''; selectors.results.classList.remove('active'); return; }
+            const data = await fetch(`/api/search?q=${encodeURIComponent(q)}`).then(r => r.json());
+            selectors.results.innerHTML = ''; selectors.results.classList.add('active');
+            data.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'search-item';
+                div.innerHTML = `<div class="si-title">${item.village}</div><div class="si-subtitle">${item.district}, ${item.city}</div>`;
+                div.onclick = () => {
+                    moveToLocation(item.latitude, item.longitude, 15, item.village);
+                    showDetails(item);
+                    selectors.results.classList.remove('active');
+                    selectors.searchInput.value = item.village;
+                };
+                selectors.results.appendChild(div);
+            });
+        });
+
+        document.getElementById('near-me-btn').onclick = () => {
+            if (!navigator.geolocation) return alert("Geolocation tidak didukung");
+            const btn = document.getElementById('near-me-btn');
+            btn.innerHTML = '⌛ Mencari...';
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                const { latitude, longitude } = pos.coords;
+                const data = await fetch(`/api/nearby?lat=${latitude}&lng=${longitude}`).then(r => r.json());
+                btn.innerHTML = '<span>📍</span> Cari Disekitar Saya';
+                if (data.length > 0) { moveToLocation(latitude, longitude, 14, "Lokasi Anda"); showDetails(data[0]); }
+            }, () => { alert("Gagal mendapatkan lokasi"); btn.innerHTML = '<span>📍</span> Cari Disekitar Saya'; });
+        };
+    </script>
+    <style>
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+            background: var(--dark); color: white; padding: 0.75rem 1.5rem;
+            border-radius: 50px; font-weight: 600; font-size: 0.85rem; z-index: 9999;
+            box-shadow: var(--shadow-lg); animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp { from { transform: translate(-50%, 20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    </style>
+</body>
+</html>
