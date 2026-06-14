@@ -14,7 +14,7 @@ IndoMap Pro adalah solusi **Full-Stack Ultimate** untuk data wilayah administrat
   - Peta Interaktif (Leaflet) dengan Boundary (garis batas) Provinsi.
   - Fitur "Cari Disekitar Saya" menggunakan Geolocation GPS.
   - Pencarian lokasi terdekat menggunakan rumus Haversine langsung di level SQL.
-- **Premium Dashboard UI:** Antarmuka modern dengan gaya *Command Center*, Glassmorphism, dan responsif (Mobile-Friendly).
+- **Premium Dashboard UI:** Antarmuka modern dengan gaya _Command Center_, Glassmorphism, dan responsif (Mobile-Friendly).
 - **High-Performance API:** Dibangun dengan Hono + Bun untuk latensi minimal (< 50ms).
 - **Smart Copy (⧉):** Salin elemen alamat secara individual atau sekaligus.
 
@@ -30,21 +30,26 @@ IndoMap Pro adalah solusi **Full-Stack Ultimate** untuk data wilayah administrat
 ## 🛠 Instalasi & Menjalankan
 
 ### Persyaratan
+
 - [Bun](https://bun.sh/) v1.0.0 atau lebih baru.
 
 ### Langkah-langkah
+
 1. **Clone & Install:**
+
    ```bash
    bun install
    ```
 
 2. **Generate Database (Opsional):**
-   *(Database sudah disertakan, gunakan ini jika ingin update data baru)*
+   _(Database sudah disertakan, gunakan ini jika ingin update data baru)_
+
    ```bash
    bun run scripts/generate_final_data.ts
    ```
 
 3. **Menjalankan Server:**
+
    ```bash
    bun start
    ```
@@ -56,15 +61,15 @@ IndoMap Pro adalah solusi **Full-Stack Ultimate** untuk data wilayah administrat
 
 Semua endpoint mengembalikan format JSON.
 
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/api/provinces` | List semua provinsi |
-| `GET` | `/api/cities?province=...` | List kota dalam satu provinsi |
-| `GET` | `/api/districts?city=...&province=...` | List kecamatan dalam kota |
-| `GET` | `/api/villages?district=...&city=...` | List desa & kode pos |
-| `GET` | `/api/search?q=...` | Pencarian global (Desa/Kec/Kota) |
-| `GET` | `/api/stats?province=...` | Statistik wilayah administratif |
-| `GET` | `/api/nearby?lat=...&lng=...` | Wilayah terdekat dari koordinat GPS |
+| Method | Endpoint                               | Deskripsi                           |
+| :----- | :------------------------------------- | :---------------------------------- |
+| `GET`  | `/api/provinces`                       | List semua provinsi                 |
+| `GET`  | `/api/cities?province=...`             | List kota dalam satu provinsi       |
+| `GET`  | `/api/districts?city=...&province=...` | List kecamatan dalam kota           |
+| `GET`  | `/api/villages?district=...&city=...`  | List desa & kode pos                |
+| `GET`  | `/api/search?q=...`                    | Pencarian global (Desa/Kec/Kota)    |
+| `GET`  | `/api/stats?province=...`              | Statistik wilayah administratif     |
+| `GET`  | `/api/nearby?lat=...&lng=...`          | Wilayah terdekat dari koordinat GPS |
 
 ## 📦 Struktur Folder
 
@@ -83,4 +88,5 @@ Semua endpoint mengembalikan format JSON.
 ```
 
 ## 📄 Lisensi
+
 Proyek ini dilisensikan di bawah MIT License. Data administratif adalah milik negara dan disediakan untuk tujuan kemudahan pengembangan aplikasi di Indonesia.

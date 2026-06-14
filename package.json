@@ -21,6 +21,17 @@
     "dev": "bun --hot src/api.ts",
     "build": "bun build src/api.ts --target bun --outdir ./dist"
   },
+  "dependencies": {
+    "@hono/node-server": "^2.0.4",
+    "@hono/swagger-ui": "^0.6.1",
+    "@types/leaflet": "^1.9.21",
+    "axios": "^1.17.0",
+    "hono": "^4.12.25",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.18.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
   "devDependencies": {
     "@nkzw/oxlint-config": "^1.0.1",
     "@types/bun": "latest",
@@ -33,16 +44,5 @@
   },
   "peerDependencies": {
     "typescript": "^5"
-  },
-  "dependencies": {
-    "@hono/node-server": "^2.0.4",
-    "@hono/swagger-ui": "^0.6.1",
-    "@types/leaflet": "^1.9.21",
-    "axios": "^1.17.0",
-    "hono": "^4.12.25",
-    "leaflet": "^1.9.4",
-    "lucide-react": "^1.18.0",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7"
   }
 }

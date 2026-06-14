@@ -1,34 +1,41 @@
-# CHANGELOG
-
-Semua perubahan signifikan pada proyek **IndoMap Pro** dicatat di sini.
-
-## [2.1.0] - 2026-06-14 (Sesi Ini)
-
-### Added
-- **Premium UI Overhaul:** Desain antarmuka "Command Center" dengan font Plus Jakarta Sans dan efek Glassmorphism.
-- **Mobile-First Design:** Implementasi layout responsif dengan Bottom Sheet untuk pengalaman mobile yang mulus.
-- **Smart Address Card:** Panel alamat detail dengan fitur **Editable Address 1** (nomor rumah kustom) dan **Auto RT/RW Generator**.
-- **Copy-to-Clipboard (⧉):** Tombol salin pada setiap elemen alamat (Kelurahan, Kecamatan, Kode Pos, dll).
-- **Geo-Spatial Features:**
-  - **Boundary Mapping:** Menampilkan garis batas resmi provinsi menggunakan GeoJSON.
-  - **Nearby API:** Pencarian wilayah terdekat menggunakan rumus Haversine (spherical geometry) di level SQL.
-  - **Live Geolocation:** Tombol "Cari Disekitar Saya" untuk mendeteksi lokasi user via GPS.
-- **Stats API:** Endpoint `/api/stats` untuk menampilkan jumlah Kota/Kecamatan/Desa per provinsi.
-- **Toast Notifications:** Sistem notifikasi elegan (non-blocking) untuk konfirmasi aksi copy.
-- **Automated Testing:** 7 test case komprehensif menggunakan `bun:test` untuk memverifikasi seluruh alur API.
-
-### Changed
-- **Database Engine:** Migrasi dari ribuan folder/file JSON ke **Single SQLite Database** (81.248 baris data) untuk performa instan.
-- **Backend Architecture:** Menggunakan framework **Hono** yang sangat ringan dan siap untuk Vercel Edge Functions.
-- **Data Accuracy:** Sinkronisasi total dengan standar Kemendagri terbaru (2025).
-- **Search Optimization:** Implementasi *Debouncing* pada input pencarian untuk menghemat resource bandwidth dan CPU.
-
-### Fixed
-- **City Selection Bug:** Memperbaiki kegagalan pemuatan kecamatan saat kota tertentu dipilih.
-- **Coordinate Drift:** Memperbaiki akurasi titik peta dengan menggunakan rata-rata koordinat (centroid) wilayah.
-- **Static Asset Conflict:** Memperbaiki urutan routing server agar file CSS dan HTML dimuat dengan benar tanpa bentrok dengan endpoint API.
-
-## [1.0.0] - 2026-06-13
-### Added
-- Inisialisasi awal proyek.
-- Struktur folder dasar dan script scraping data.
+# Changelog
+ 
+ Semua perubahan signifikan pada proyek **IndoMap Pro** dicatat di sini.
+ 
+-## [2.1.0] - 2026-06-14 (Sesi Ini)
++## [2.2.0] - 2026-06-14 (Sesi Ini)
++
++### Added
++
++- **Interactive API Playground:** Implementasi dokumentasi API interaktif di `/api/docs` yang memungkinkan pengguna untuk "Try It Out" langsung dari browser.
++- **API Health Check:** Endpoint `/health` untuk pemantauan status server secara real-time.
++- **API Logging:** Integrasi middleware `logger` dari Hono untuk visibilitas request yang lebih baik.
++- **Visual Enhancements:**
++  - **Glassmorphism Sidebar:** Desain sidebar premium dengan efek blur dan shadow yang elegan.
++  - **Grid-based Address Card:** Tata letak informasi alamat yang lebih simetris dan rapi menggunakan CSS Grid.
++  - **Loading Spinner:** Indikator visual terpadu pada logo saat pengambilan data API sedang berlangsung.
++- **Mobile Optimizations:** Peningkatan responsivitas sidebar dan kartu alamat untuk kenyamanan akses melalui smartphone.
++
++### Changed
++
++- **Code Quality:** Migrasi penggunaan `any` ke interface TypeScript yang ketat untuk meningkatkan keamanan tipe data.
++- **Styling System:** Refactor CSS untuk mendukung variabel kustom yang lebih fleksibel dan maintainable.
++- **Error Handling:** Peningkatan ketangguhan pengambilan data GeoJSON dan penanganan geolocation pada sisi klien.
++
++### Fixed
++
++- **Text Alignment:** Memperbaiki penyelarasan teks pada elemen kartu alamat agar lebih konsisten di berbagai ukuran layar.
++- **Linting Warnings:** Mencapai status "Zero Warnings" dengan menghapus console logs yang tidak diperlukan dan memperbaiki variabel yang tidak terpakai.
++
++## [2.1.0] - 2026-06-14
+ 
+ ### Added
+ 
+@@ -58,3 +81,11 @@ Semua perubahan signifikan pada proyek **IndoMap Pro** dicatat di sini.
+ - Inisialisasi awal proyek.
+ - Struktur folder dasar dan script scraping data.
++
++---
++
++*Format changelog ini didasarkan pada [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), dan proyek ini mengikuti [Semantic Versioning](https://semver.org/spec/v2.0.0.html).*
++
